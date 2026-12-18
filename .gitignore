@@ -1,0 +1,28 @@
+# Local datasets (raw, cleaned, processed)
+Data/Raw/
+Data/Cleaned/
+Data/processed/
+Data/**/*.csv
+Data/**/*.csv.gz
+Data/**/*.gz
+Data/**/*.zip
+Data/**/*.parquet
+
+# Secrets & environment files
+.env
+*.env
+*.pem
+*.key
+*.cnf
+
+# Python & Jupyter
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editor & OS files
+.vscode/
+.DS_Store
+Thumbs.db
