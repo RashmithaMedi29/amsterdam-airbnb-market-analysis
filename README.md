@@ -1,7 +1,9 @@
-# Amsterdam Airbnb Market Analysis (MySQL 8.0)
+# Amsterdam Airbnb Market Analysis (MySQL 8.0 + Power BI)
 
-An end-to-end SQL market analysis of **10,612 Amsterdam Airbnb listings** (snapshot: **2026-09-17**, quotes **2026-09** to **2027-09**, **EUR** only), examining pricing mechanics, geographic concentration, product mix, host professionalization, forward calendar tightness, historical review momentum, and approximate exposure to Amsterdam's **30-night citywide** and **15-night central-zone** short-term rental caps.
+An end-to-end SQL and Power BI market analysis of **10,612 Amsterdam Airbnb listings** (snapshot: **2026-09-17**, quotes **2026-09** to **2027-09**, **EUR** only), examining pricing mechanics, geographic concentration, product mix, host professionalization, forward calendar tightness, historical review momentum, and approximate exposure to Amsterdam's **30-night citywide** and **15-night central-zone** short-term rental caps.
 
+> **Quick Links:** [Power BI File (`.pbix`)](./amsterdam_airbnb_dashboard.pbix) · [PDF Report (5 Pages)](./amsterdam_airbnb_dashboard.pdf) · [SQL Queries](./SQL/02_business_queries.sql) · [Notebooks](./Notebooks)
+>
 > **Important Scope & Model Notice:** All revenue and occupancy figures are Inside Airbnb model estimates derived from review counts—not actual platform bookings or host payouts. Regulatory flags represent **approximate cap exposure, not confirmed violations**.
 
 ---
@@ -27,6 +29,27 @@ An end-to-end SQL market analysis of **10,612 Amsterdam Airbnb listings** (snaps
 3. **A small professionalized cohort captures disproportionate share.** Multi-listing hosts (`2–5` and `6+` units) are only **6.5%** of hosts (604 of 9,231) and **18.7%** of listings (1,985), yet capture **37.3%** of priced revenue (**€44,726,324**). The **top 15 operators** alone (148 listings, **1.4%** of supply) account for **7.05%** (**€8,448,605**).
 4. **Nearly half of non-exempt entire homes exceed the 15-night proxy—and 30.4% exceed 30 nights.** Of **8,339 non-exempt entire homes**, **3,941 (47.3%)** have >15 estimated nights and **2,535 (30.4%)** have >30 estimated nights, representing **€53,526,658** (**44.7%** of market priced revenue; **86.2%** of non-exempt entire-home priced revenue).
 5. **YTD 2026 review volume rose +22.3% YoY—but carries a sharp review-ID anomaly.** On Jan 1 – Sep 17, total reviews reached **77,591 in 2026** (up from 63,437 in 2025; **2.3×** 2019's 33,762). However, `shared_review_id_rows` spiked from **0** (2010–2019) to **4,502** (full-year 2025, 5.1%) and **14,681** (YTD 2026, **18.9%**), alongside a jump in same-year repeat reviewers—requiring caution before treating raw review growth as pure unique guest-trip growth.
+
+---
+
+## Interactive Power BI Dashboard
+
+A 5-page **Power BI Desktop** report built on a star-schema snapshot (**10,612 listings**, **9,231 hosts**, **572K reviews / 533K unique reviewers**, currency in **EUR**) with cross-page synced slicers (**Neighbourhood**, **Room Type**, **Price Tier**).
+
+- **Download:** [`amsterdam_airbnb_dashboard.pbix`](./amsterdam_airbnb_dashboard.pbix) (interactive report) · [`amsterdam_airbnb_dashboard.pdf`](./amsterdam_airbnb_dashboard.pdf) (5-page exported deck)
+
+| Page | Tab Name | Focus | Preview |
+| :---: | :--- | :--- | :---: |
+| **1** | **Overview** | Executive KPIs, map distribution, room-type mix, and 22-neighbourhood supply ranking | ![Overview](./01_overview.png) |
+| **2** | **Hosts & Supply** | Solo vs. portfolio segmentation, Superhost pricing comparison (16.2% of listings; 23.6% lower median price at €230 vs. €301), and Top 10 Hosts table (12 rows due to 3-way tie at 13 listings) | ![Hosts & Supply](./02_hosts_supply.png) |
+| **3** | **Pricing & Availability** | Room-type pricing gaps, price tiers (Mid-Market €200–€299 leads priced supply with 1,777 listings), discount types (835 discounted), neighbourhood median rates, and monthly availability curve (33.7% Feb peak vs. 20.6% Oct trough) | ![Pricing & Availability](./03_pricing_availability.png) |
+| **4** | **Demand, Revenue & Ratings** | Historical review trend, 6-dimension guest ratings (Value at 4.66 lags all other sub-scores at 4.79–4.91), and Top 10 neighbourhoods by est. revenue | ![Demand, Revenue & Ratings](./04_demand_revenue_ratings.png) |
+| **5** | **Insights & Data Notes** | Quote-level fee/pricing flag rates (6,039 quoted listings), strategic recommendations, denominator notes, and visual disclosures | ![Insights & Data Notes](./05_insights_data_notes.png) |
+
+### DAX & Visual Disclosures
+- **Edge-case-safe DAX:** Quote-flag ratios use `COALESCE` inside `DIVIDE` over `[Quoted Listings]` so filtering to **Unpriced** listings returns blank (`--`) rather than misleading `0.0%` bars.
+- **Denominator alignment:** Page 3's **7.9%** discount rate uses all **10,612** listings (835 discounted; 9,777 excluded from the discount-type chart). Page 5's quote flag rates use **6,039** quoted listings only (`listings_clean`, non-blank `quoted_price_eur`): cleaning fee is flagged on **1 listing (0.02%, displayed as 0.0% at 1 decimal)** and service fee on **0 listings**.
+- **Display & interactivity notes:** Static executive takeaway banners summarize the unfiltered market snapshot and do not recalculate when slicers change. Page 4 zooms its rating axis and includes partial final-month review data; Page 3 zooms its availability axis to highlight seasonal movement.
 
 ---
 
@@ -192,6 +215,7 @@ Q10 compares standard EUR, non-monthly, 1–7 night quotes (`5,826` rows before 
 
 ## Methodology, Limitations & Corrections
 
+> **Data Source & Attribution:** Analysis is based on public Amsterdam listings, calendar, and review data from **Inside Airbnb** (`insideairbnb.com`, snapshot **2026-09-17**). Raw source data is **not** hosted in this repository—download it directly from Inside Airbnb under its published terms and license.
 - **How Inside Airbnb builds estimates:** Trailing 12-month occupancy (`estimated_occupancy_l365d`) is approximately **7.8 nights per L12M review**, **capped at 255 nights** (0 for exactly the **4,041 listings** with 0 reviews in L12M). Estimated revenue (`estimated_revenue_l365d`) equals **occupancy × quoted price** (within €0.50).
 - **Wording precision:** Listings with 0 L12M reviews (38.1%) are labeled **"no reviews in the last 12 months,"** not "inactive"—unreviewed stays, direct bookings, or dormant calendars cannot be distinguished in review data.
 - **Circularity warning:** Because occupancy and revenue derive directly from review volume and quoted price, they are **not independent proof of demand**.
@@ -212,18 +236,25 @@ Q10 compares standard EUR, non-monthly, 1–7 night quotes (`5,826` rows before 
 ## Project Structure
 
 ```text
-airbnb_market_analysis/
-├── Dashboard/
-├── Data/
+amsterdam-airbnb-market-analysis/
 ├── Notebooks/
-│   ├── 01_data_audit.ipynb      # Initial schema, null, and distribution audit
-│   ├── 02_data_cleaning.ipynb   # Outlier flags (p99), host & license segmentation
-│   └── 03_load_mysql.ipynb      # Validated load into MySQL 8.0 (amsterdam_airbnb)
+│   ├── 01_data_audit.ipynb              # Initial schema, null, and distribution audit
+│   ├── 02_data_cleaning.ipynb           # Outlier flags (p99), host & license segmentation
+│   └── 03_load_mysql.ipynb              # Validated load into MySQL 8.0 (amsterdam_airbnb)
 ├── SQL/
-│   ├── 01_schema.sql            # Relational schema (listings, calendar_monthly, reviews)
-│   └── 02_business_queries.sql  # 17 runnable MySQL 8.0 queries (Q0–Q11)
+│   ├── 01_schema.sql                    # Relational schema (listings, calendar_monthly, reviews)
+│   └── 02_business_queries.sql          # 17 runnable MySQL 8.0 queries (Q0–Q11)
+├── amsterdam_airbnb_dashboard.pbix      # Interactive 5-page Power BI Desktop report
+├── amsterdam_airbnb_dashboard.pdf       # Exported 5-page dashboard deck
+├── 01_overview.png                      # Page 1 preview
+├── 02_hosts_supply.png                  # Page 2 preview
+├── 03_pricing_availability.png          # Page 3 preview
+├── 04_demand_revenue_ratings.png        # Page 4 preview
+├── 05_insights_data_notes.png           # Page 5 preview
+├── .gitignore
 └── README.md
 ```
+*(Raw `Data/` files are kept locally and excluded from version control via `.gitignore`.)*
 
 ### SQL Query Catalog (`SQL/02_business_queries.sql`)
 
@@ -249,3 +280,4 @@ airbnb_market_analysis/
 1. **Database setup:** Open MySQL 8.0 (e.g., MySQL Workbench) and run `SQL/01_schema.sql` to create the `amsterdam_airbnb` database and tables (`listings`, `calendar_monthly`, `reviews`).
 2. **ETL load:** Run the notebooks in order (`01_data_audit.ipynb` → `02_data_cleaning.ipynb` → `03_load_mysql.ipynb`) using Inside Airbnb's Amsterdam dataset (snapshot `2026-09-17`).
 3. **Run analysis:** Open `SQL/02_business_queries.sql` in MySQL Workbench. Click `⚡` to run all 17 queries (~17 seconds) or place your cursor inside a single query and press **`Ctrl + Enter`**.
+4. **Explore the dashboard:** Download and open `amsterdam_airbnb_dashboard.pbix` in Power BI Desktop, or browse the exported 5-page deck in `amsterdam_airbnb_dashboard.pdf`.
